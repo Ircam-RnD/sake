@@ -1,0 +1,38 @@
+{
+  "manifest_version": "0.3",
+  "name": "sake",
+  "display_name": "Sake",
+  "version": "@PROJECT_VERSION@",
+  "description": "Searches the documentation of creative software and practices (for instance Partiels) indexed locally by the Sake application.",
+  "long_description": "Sake is an application that runs a local MCP server and a local retrieval engine over the documentation of creative software and practices. This extension relays the messages of Claude Desktop to the server of Sake, found with its discovery file, and launches Sake if it is not running. The Sake application must be installed: the documentation and the models stay on your computer.",
+  "author": {
+    "name": "Ircam"
+  },
+  "license": "AGPL-3.0-or-later",
+  "icon": "icon.png",
+  "keywords": ["documentation", "rag", "search", "music", "audio"],
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.js"]
+    }
+  },
+  "tools": [
+    {
+      "name": "search_docs",
+      "description": "Searches the enabled documentation and returns the identifiers of the relevant chunks with their collections, titles, and sections"
+    },
+    {
+      "name": "load_docs",
+      "description": "Loads the content of chunks, sections, or documents by their identifiers"
+    }
+  ],
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  }
+}
