@@ -1,0 +1,12 @@
+[submodule "dependencies/JUCE"]
+	path = dependencies/JUCE
+	url = https://github.com/Ircam-Partiels/JUCE.git
+[submodule "dependencies/llama.cpp"]
+	path = dependencies/llama.cpp
+	url = https://github.com/Ircam-Partiels/llama.cpp.git
+[submodule "dependencies/md4c"]
+	path = dependencies/md4c
+	url = https://github.com/Ircam-Partiels/md4c.git
+[submodule "dependencies/hnswlib"]
+	path = dependencies/hnswlib
+	url = https://github.com/Ircam-Partiels/hnswlib.git
