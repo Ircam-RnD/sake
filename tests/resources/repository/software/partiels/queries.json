@@ -1,0 +1,34 @@
+{
+  "queries": [
+    {
+      "query": "How do I display a spectrogram of an audio file?",
+      "relevant": [{"document": "Spectrogram", "section": "Display a spectrogram"}],
+      "maxRank": 3
+    },
+    {
+      "query": "How do I change the window size of the Fourier transform?",
+      "relevant": [{"document": "Spectrogram", "section": "Window Size"}]
+    },
+    {
+      "query": "How do I export the analysis results to a CSV file?",
+      "relevant": [{"document": "Export", "section": "Export the results to a CSV file"}],
+      "notRelevant": [{"document": "Export", "section": "Export an image"}]
+    },
+    {
+      "query": "How can I see the onsets detected on the waveform?",
+      "relevant": [{"document": "Guides/Analysis Workflow", "section": "Markers"}],
+      "maxRank": 3
+    },
+    {
+      "query": "How do I open my analysis results in a spreadsheet?",
+      "relevant": [
+        {"document": "Guides/Analysis Workflow", "section": "Share the results"},
+        {"document": "Export", "section": "Export the results to a CSV file"}
+      ]
+    },
+    {
+      "query": "What is the weather like in Paris today?",
+      "relevant": []
+    }
+  ]
+}
