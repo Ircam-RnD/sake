@@ -1,0 +1,16 @@
+Sake (Server for Artistic Knowledge and Experimentation) gives AI assistants access to the documentation of music software and musical practices. It finds the passages that answer the questions of the assistants, on your computer, so that it works offline with local models as well as with online services.
+
+Sake: Design, architecture and development by Pierre Guillot at IRCAM IMR department.
+
+Copyright 2026 IRCAM. https://www.ircam.fr/
+Sake is free software distributed under the GNU Affero General Public License v3 (AGPL-3.0), without any warranty. https://www.gnu.org/licenses/agpl-3.0.html
+
+Dependencies:
+• JUCE by Raw Material Software Limited (AGPL-3.0), including zlib, HarfBuzz, SheenBidi, LunaSVG, PlutoVG, libpng, libjpeg and libwebp. This software is based in part on the work of the Independent JPEG Group.
+• llama.cpp by ggml-org organization (MIT), including cpp-httplib by Yuji Hirose (MIT), JSON for Modern C++ by Niels Lohmann (MIT), and subprocess.h by Neil Henning (public domain).
+• md4c by Martin Mitáš (MIT).
+• hnswlib by Apoorv Sharma, Abhishek Tayal and Yury Malkov (Apache 2.0).
+The license terms of the dependencies are reproduced in the file ThirdPartyLicenses.txt distributed with Sake.
+
+Models (downloaded on demand):
+• BGE-M3 (MIT) and BGE Reranker v2 M3 (Apache 2.0) by BAAI, GGUF versions by GPUStack.
