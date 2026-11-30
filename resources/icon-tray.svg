@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The icon of the menu bar or of the notification area: the silhouette of the icon of the application (icon.svg), a
+     sake cup seen from slightly above, whose inside is a hole, with the stem and the flag of an eighth note that come
+     out of it, and a sharp above its rim. It must remain opaque shapes of a single color, since macOS only uses the
+     alpha of its template image (the other platforms show its color). Its margins are part of the icon: it is drawn
+     with its view box. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <path fill-rule="evenodd" fill="#202020" d="M 10 33 A 22 8 0 0 1 54 33 C 53.7 45 49.5 53 43 56.5 C 39 58.5 25 58.5 21 56.5 C 14.5 53 10.3 45 10 33 Z M 14 34 A 18 5 0 1 0 50 34 A 18 5 0 1 0 14 34 Z"/>
+  <path fill="#202020" d="M 34.5 35 L 34.5 4 L 38 4 Q 38.3 8.3 43.1 11.8 Q 48.6 16.3 47.2 23.6 Q 46.1 19.3 41.4 16.8 Q 39.3 15.5 38 14.6 L 38 35 Z"/>
+  <path fill="#202020" d="M 15.5 5 L 18 5 L 18 23 L 15.5 23 Z M 22 3 L 24.5 3 L 24.5 21 L 22 21 Z M 12 9.5 L 28 6.5 L 28 10.5 L 12 13.5 Z M 12 16.5 L 28 13.5 L 28 17.5 L 12 20.5 Z"/>
+</svg>

@@ -1,0 +1,107 @@
+{
+  "queries": [
+    {
+      "query": "How do I create a new documentation collection for Sake?",
+      "relevant": [
+        {"document": "How to create, test, and publish a collection"},
+        {"document": "Collection format", "section": "Directory layout of a collection"}
+      ],
+      "maxRank": 3
+    },
+    {
+      "query": "Comment créer une collection de documentation pour Sake à partir des notes de l'utilisateur ?",
+      "relevant": [
+        {"document": "How to create, test, and publish a collection"},
+        {"document": "Collection format", "section": "Directory layout of a collection"}
+      ],
+      "maxRank": 3
+    },
+    {
+      "query": "What fields does collection.json need, and which characters are allowed in the id?",
+      "relevant": [{"document": "Collection format", "section": "The collection.json file"}],
+      "maxRank": 3
+    },
+    {
+      "query": "How can my collection share a Python script that the agents can run?",
+      "relevant": [{"document": "Collection format", "section": "Scripts for the agents"}],
+      "maxRank": 3
+    },
+    {
+      "query": "Two collections have the same identifier, which one does Sake keep?",
+      "relevant": [{"document": "Collection format", "section": "Unique identifiers of the collections"}],
+      "maxRank": 3
+    },
+    {
+      "query": "How long should a section be, and how should I name the headings so that the search finds them?",
+      "relevant": [
+        {"document": "Writing documents for retrieval", "section": "Structure of a document"},
+        {"document": "Writing documents for retrieval", "section": "How Sake searches the documents"}
+      ],
+      "maxRank": 3
+    },
+    {
+      "query": "Comment ajouter une capture d'écran dans un document et quel texte alternatif écrire ?",
+      "relevant": [{"document": "Writing documents for retrieval", "section": "Images and screenshots in the documents"}],
+      "maxRank": 3
+    },
+    {
+      "query": "How do I link to a section of another document of my collection?",
+      "relevant": [{"document": "Writing documents for retrieval", "section": "Links between documents"}],
+      "maxRank": 3
+    },
+    {
+      "query": "How do I write a queries.json file with the expected sections?",
+      "relevant": [
+        {"document": "Judged queries", "section": "The queries.json file"},
+        {"document": "Judged queries", "section": "Fields of a judged query"}
+      ],
+      "maxRank": 3
+    },
+    {
+      "query": "Why is my judged query reported as invalid?",
+      "relevant": [{"document": "Judged queries", "section": "Success and invalid queries"}],
+      "maxRank": 3
+    },
+    {
+      "query": "How do I run the evaluation of my collection from the terminal?",
+      "relevant": [{"document": "Testing a collection", "section": "Evaluate the collection from the terminal with sake-cli eval"}],
+      "maxRank": 3
+    },
+    {
+      "query": "Where is sake-cli installed on macOS?",
+      "relevant": [{"document": "Testing a collection", "section": "Find the command line of Sake"}],
+      "maxRank": 3
+    },
+    {
+      "query": "The expected section is beyond the maximum distance, how do I fix the document?",
+      "relevant": [{"document": "Testing a collection", "section": "Fix a failed query"}],
+      "maxRank": 3
+    },
+    {
+      "query": "Comment tester ma collection dans l'application Sake avant de la publier ?",
+      "relevant": [
+        {"document": "Testing a collection", "section": "Test the collection in Sake"},
+        {"document": "Publishing a collection", "section": "Update a published collection"}
+      ],
+      "maxRank": 3
+    },
+    {
+      "query": "How do I contribute my collection to the shared repository with a pull request?",
+      "relevant": [{"document": "Publishing a collection", "section": "Contribute to the shared repository"}],
+      "maxRank": 3
+    },
+    {
+      "query": "When will users get my collection once the pull request is merged?",
+      "relevant": [{"document": "Publishing a collection", "section": "Releases of the shared repository"}],
+      "maxRank": 3
+    },
+    {
+      "query": "How do I play a C major chord on the piano?",
+      "relevant": []
+    },
+    {
+      "query": "Quelle est la recette de la blanquette de veau ?",
+      "relevant": []
+    }
+  ]
+}
