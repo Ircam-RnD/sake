@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Sake
+Comment=Local documentation server for language models (MCP)
+Exec=/opt/Sake/Sake
+Icon=/opt/Sake/sake.png
+Terminal=false
+Categories=Utility;Development;
