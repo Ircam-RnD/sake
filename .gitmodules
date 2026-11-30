@@ -1,0 +1,16 @@
+[submodule "dependencies/JUCE"]
+	path = dependencies/JUCE
+	url = https://github.com/juce-framework/JUCE.git
+	branch = master
+[submodule "dependencies/llama.cpp"]
+	path = dependencies/llama.cpp
+	url = https://github.com/ggml-org/llama.cpp.git
+	branch = master
+[submodule "dependencies/md4c"]
+	path = dependencies/md4c
+	url = https://github.com/mity/md4c.git
+	branch = master
+[submodule "dependencies/hnswlib"]
+	path = dependencies/hnswlib
+	url = https://github.com/nmslib/hnswlib.git
+	branch = master
