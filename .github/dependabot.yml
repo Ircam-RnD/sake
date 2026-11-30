@@ -1,0 +1,19 @@
+# Dependabot updates the submodules (JUCE, llama.cpp, md4c, hnswlib) and the GitHub Actions every week.
+# Updating llama.cpp, md4c, or hnswlib can change the retrieval scores: keep them on the commits used by Partiels and
+# check the evaluation of the judged queries before merging such an update.
+# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
+version: 2
+updates:
+  - package-ecosystem: "gitsubmodule"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    reviewers:
+      - "pierreguillot"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    reviewers:
+      - "pierreguillot"

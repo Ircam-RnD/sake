@@ -1,0 +1,191 @@
+name: CI
+
+on:
+  push:
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Build type'
+        required: false
+        type: choice
+        options:
+          - Release
+          - Debug
+        default: Release
+  schedule:
+    - cron: '0 21 * * 0'
+
+env:
+  # Build type: uses input if workflow_dispatch, otherwise checks for '[debug]' in commit message
+  build_type: ${{ inputs.build_type || (contains(github.event.head_commit.message, '[debug]') && 'Debug' || 'Release') }}
+  # The RAG models used by the tests of the Llama category (cached between the runs)
+  models_cache_key: rag-models-bge-m3-Q4_K_M-v1
+  embedding_model_url: https://huggingface.co/gpustack/bge-m3-GGUF/resolve/main/bge-m3-Q4_K_M.gguf
+  reranker_model_url: https://huggingface.co/gpustack/bge-reranker-v2-m3-GGUF/resolve/main/bge-reranker-v2-m3-Q4_K_M.gguf
+  # The compilations are cached by sccache in the cache of GitHub Actions (with Ninja on every platform, since the
+  # generators of Xcode and Visual Studio do not use the compiler launchers)
+  SCCACHE_GHA_ENABLED: "true"
+  compiler_launchers: -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache
+
+jobs:
+  # Checks source code formatting with clang before compiling.
+  Format:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        path:
+          - 'source'
+          - 'tests'
+    steps:
+    - uses: actions/checkout@v7
+    - name: Check
+      uses: jidicula/clang-format-action@v4.18.0
+      with:
+        clang-format-version: '20'
+        check-path: ${{ matrix.path }}
+  # Checks that the translation files match the translation keys of the sources.
+  Translations:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Checkout JUCE
+      run: git submodule update --init --depth 1 dependencies/JUCE
+    - name: Extract
+      run: cmake -DKEYS_FILE="${{ runner.temp }}/TranslationKeys.txt" -DQUOTED_KEY_LIST=ON -P cmake/SakeTranslationKeysExtractor.cmake
+    - name: Check
+      # Blocking only on pull requests, informative otherwise.
+      continue-on-error: ${{ github.event_name != 'pull_request' }}
+      run: |
+        status=0
+        for language in French; do
+          cmake -DKEYS_FILE="${{ runner.temp }}/TranslationKeys.txt" -DTRANS_FILE="resources/translations/$language.txt" -P cmake/SakeTranslationKeysChecker.cmake || status=1
+        done
+        exit $status
+  # Downloads the RAG models once and caches them for the test jobs.
+  Models:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Restore
+      id: cache
+      uses: actions/cache@v6
+      with:
+        path: models
+        key: ${{ env.models_cache_key }}
+        enableCrossOsArchive: true
+    - name: Download
+      if: steps.cache.outputs.cache-hit != 'true'
+      run: |
+        mkdir -p models
+        curl -fL --retry 3 -o models/bge-m3-Q4_K_M.gguf "${{ env.embedding_model_url }}"
+        curl -fL --retry 3 -o models/bge-reranker-v2-m3-Q4_K_M.gguf "${{ env.reranker_model_url }}"
+  # Compiles and tests for Ubuntu.
+  Ubuntu:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    needs: [Format, Translations, Models]
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        submodules: recursive
+    # Ninja comes from the packages (the action gha-setup-ninja runs on Node.js 20, which is deprecated), juce_graphics
+    # (image reduction) needs FreeType and Fontconfig on Linux, and juce_gui_basics (the application) X11
+    - name: Dependencies
+      run: sudo apt-get update && sudo apt-get install -y ninja-build libfreetype-dev libfontconfig1-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev libxi-dev
+    - name: Models
+      uses: actions/cache/restore@v6
+      with:
+        path: models
+        key: ${{ env.models_cache_key }}
+        enableCrossOsArchive: true
+        fail-on-cache-miss: true
+    - name: sccache
+      uses: mozilla-actions/sccache-action@v0.0.11
+    - name: Configure
+      run: cmake -B ${{ github.workspace }}/build -G Ninja -DCMAKE_BUILD_TYPE=${{ env.build_type }} -DCMAKE_C_COMPILER="/usr/bin/clang" -DCMAKE_CXX_COMPILER="/usr/bin/clang++" ${{ env.compiler_launchers }}
+    - name: Build
+      run: cmake --build ${{ github.workspace }}/build
+    # Validates the manifest of the extension of Claude Desktop against the official schema (the same on every platform)
+    - name: Validate Extension
+      run: npx -y @anthropic-ai/mcpb@2.1.2 validate ${{ github.workspace }}/build/mcpb/manifest.json
+    - name: Test
+      env:
+        SAKE_EMBEDDING_MODEL: ${{ github.workspace }}/models/bge-m3-Q4_K_M.gguf
+        SAKE_RERANKER_MODEL: ${{ github.workspace }}/models/bge-reranker-v2-m3-Q4_K_M.gguf
+      run: ctest -C ${{ env.build_type }} -VV --test-dir ${{ github.workspace }}/build --output-on-failure
+  # Compiles and tests for Windows.
+  Windows:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    needs: [Format, Translations, Models]
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        submodules: recursive
+    - name: Models
+      uses: actions/cache/restore@v6
+      with:
+        path: models
+        key: ${{ env.models_cache_key }}
+        enableCrossOsArchive: true
+        fail-on-cache-miss: true
+    # Ninja needs the environment of MSVC (x64), exported for the next steps (only the variables that change)
+    - name: MSVC
+      shell: pwsh
+      run: |
+        $installation = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+        cmd /c "`"$installation\VC\Auxiliary\Build\vcvars64.bat`" > nul && set" | ForEach-Object {
+          if ($_ -match '^([^=]+)=(.*)$' -and [Environment]::GetEnvironmentVariable($matches[1]) -ne $matches[2]) {
+            "$($matches[1])=$($matches[2])" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          }
+        }
+    - name: sccache
+      uses: mozilla-actions/sccache-action@v0.0.11
+    # sccache cannot cache the debug information in PDB files (/Zi): it is embedded in the objects (/Z7)
+    - name: Configure
+      run: cmake -B ${{ github.workspace }}/build -G Ninja -DCMAKE_BUILD_TYPE=${{ env.build_type }} -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded ${{ env.compiler_launchers }}
+    - name: Build
+      run: cmake --build ${{ github.workspace }}/build
+    - name: Test
+      env:
+        SAKE_EMBEDDING_MODEL: ${{ github.workspace }}/models/bge-m3-Q4_K_M.gguf
+        SAKE_RERANKER_MODEL: ${{ github.workspace }}/models/bge-reranker-v2-m3-Q4_K_M.gguf
+      run: ctest -C ${{ env.build_type }} -VV --test-dir ${{ github.workspace }}/build --output-on-failure
+  # Compiles (with the full set of warnings of Xcode, see cmake/SakeXcodeWarnings.cmake) and tests for macOS.
+  MacOS:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    needs: [Format, Translations, Models]
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        submodules: recursive
+    - name: Models
+      uses: actions/cache/restore@v6
+      with:
+        path: models
+        key: ${{ env.models_cache_key }}
+        enableCrossOsArchive: true
+        fail-on-cache-miss: true
+    - name: Ninja
+      run: command -v ninja || brew install ninja
+    - name: sccache
+      uses: mozilla-actions/sccache-action@v0.0.11
+    - name: Configure
+      run: cmake -B ${{ github.workspace }}/build -G Ninja -DCMAKE_BUILD_TYPE=${{ env.build_type }} -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 ${{ env.compiler_launchers }}
+    - name: Build
+      run: cmake --build ${{ github.workspace }}/build
+    - name: Test
+      env:
+        SAKE_EMBEDDING_MODEL: ${{ github.workspace }}/models/bge-m3-Q4_K_M.gguf
+        SAKE_RERANKER_MODEL: ${{ github.workspace }}/models/bge-reranker-v2-m3-Q4_K_M.gguf
+        # Metal is about 100 times slower in the virtual machines of the runners than on a Mac (more than 40 minutes
+        # for the Llama tests): the models run on the CPU (no Metal device for ggml)
+        GGML_METAL_DEVICES: 0
+      run: ctest -C ${{ env.build_type }} -VV --test-dir ${{ github.workspace }}/build --output-on-failure

@@ -1,0 +1,199 @@
+name: Release
+
+# Builds the installers of Sake and the extension of Claude Desktop, signs them when the certificates are available in
+# the secrets (the same secrets as Partiels on macOS; the installer of Windows is not signed for now), and creates a draft
+# release with them for a tag v<version>. The extension is signed with the Developer ID Application certificate of the
+# Apple developer account, which macOS trusts for code signing (the other systems may not, see SakeArchitecture.md in agentic-composition-docs).
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+env:
+  build_type: Release
+  # The compilations are cached by sccache in the cache of GitHub Actions (with Ninja on every platform, since the
+  # generators of Xcode and Visual Studio do not use the compiler launchers)
+  SCCACHE_GHA_ENABLED: "true"
+  compiler_launchers: -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache
+  # The signature on macOS requires the certificates of the Apple developer account (the packages are not signed otherwise)
+  has_apple_certificates: ${{ secrets.DEV_ID_APP_CERT != '' && secrets.DEV_ID_INST_CERT != '' }}
+  apple_application_identity: 'Developer ID Application: INST RECHER COORD ACOUST MUSICALE (${{ secrets.DEV_TEAM_APPLE_ID }})'
+  apple_installer_identity: 'Developer ID Installer: INST RECHER COORD ACOUST MUSICALE (${{ secrets.DEV_TEAM_APPLE_ID }})'
+
+jobs:
+  # Checks that the tag is the version of the project
+  Version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+    - uses: actions/checkout@v7
+    - name: Version
+      id: version
+      run: |
+        version=$(sed -n 's/^project(Sake VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        if [[ "${GITHUB_REF}" == refs/tags/* && "${GITHUB_REF_NAME}" != "v$version" ]]; then
+          echo "The tag ${GITHUB_REF_NAME} is not the version of the project (v$version)." && exit 1
+        fi
+  # Builds, signs, and notarizes the application and its package for macOS, and the extension of Claude Desktop
+  MacOS:
+    runs-on: macos-latest
+    needs: Version
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        submodules: recursive
+    - name: Ninja
+      run: command -v ninja || brew install ninja
+    - name: sccache
+      uses: mozilla-actions/sccache-action@v0.0.11
+    - name: Prepare
+      if: ${{ env.has_apple_certificates == 'true' }}
+      run: |
+        security create-keychain -p ${{ secrets.DEV_ID_PASSWORD }} buildagent
+        security unlock-keychain -p ${{ secrets.DEV_ID_PASSWORD }} buildagent
+        security set-keychain-settings -lut 7200 buildagent
+        security list-keychains -s buildagent && security default-keychain -s buildagent
+        echo ${{ secrets.DEV_ID_APP_CERT }} | base64 --decode > ./cert.p12
+        security import ./cert.p12 -P ${{ secrets.DEV_ID_PASSWORD }} -A -t cert -f pkcs12 -k buildagent -T /usr/bin/codesign >/dev/null
+        rm ./cert.p12
+        echo ${{ secrets.DEV_ID_INST_CERT }} | base64 --decode > ./cert.p12
+        security import ./cert.p12 -P ${{ secrets.DEV_ID_PASSWORD }} -A -t cert -f pkcs12 -k buildagent -T /usr/bin/productsign -T /usr/bin/pkgbuild -T /usr/bin/productbuild >/dev/null
+        rm ./cert.p12
+        security set-key-partition-list -S "apple-tool:,apple:,codesign:" -s -k ${{ secrets.DEV_ID_PASSWORD }} buildagent >/dev/null
+        xcrun notarytool store-credentials "notary-sake" --apple-id ${{ secrets.DEV_USER_APPLE_ID }} --team-id ${{ secrets.DEV_TEAM_APPLE_ID }} --password ${{ secrets.DEV_SPEC_APP_PASSWORD }} >/dev/null
+    - name: Configure
+      run: cmake -B ${{ github.workspace }}/build -G Ninja -DCMAKE_BUILD_TYPE=${{ env.build_type }} -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 -DSAKE_BUILD_TESTS=OFF ${{ env.compiler_launchers }}
+    - name: Build
+      run: cmake --build ${{ github.workspace }}/build
+    - name: Validate Extension
+      run: npx -y @anthropic-ai/mcpb@2.1.2 validate ${{ github.workspace }}/build/mcpb/manifest.json
+    - name: Sign Extension
+      if: ${{ env.has_apple_certificates == 'true' }}
+      env:
+        DEV_ID_PASSWORD: ${{ secrets.DEV_ID_PASSWORD }}
+      run: |
+        # The certificate and the private key of the Developer ID Application identity, and the intermediate certificate
+        # of Apple (Developer ID G2), in PEM files that are removed once the extension is signed (the PKCS#12 file of a
+        # previous keychain may need the legacy algorithms of OpenSSL)
+        folder="${{ runner.temp }}/mcpb-signature"
+        mkdir -p "$folder"
+        trap 'rm -rf "$folder"' EXIT
+        echo ${{ secrets.DEV_ID_APP_CERT }} | base64 --decode > "$folder/identity.p12"
+        pkcs12() { openssl pkcs12 -in "$folder/identity.p12" -passin env:DEV_ID_PASSWORD "$@" 2>/dev/null || openssl pkcs12 -legacy -in "$folder/identity.p12" -passin env:DEV_ID_PASSWORD "$@"; }
+        pkcs12 -nokeys -clcerts | openssl x509 -out "$folder/cert.pem"
+        pkcs12 -nocerts -nodes | openssl pkey -out "$folder/key.pem"
+        curl -fsSL https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer | openssl x509 -inform DER -out "$folder/intermediate.pem"
+        npx -y @anthropic-ai/mcpb@2.1.2 sign ${{ github.workspace }}/build/Sake.mcpb --cert "$folder/cert.pem" --key "$folder/key.pem" --intermediate "$folder/intermediate.pem"
+        rm -rf "$folder"
+        npx -y @anthropic-ai/mcpb@2.1.2 verify ${{ github.workspace }}/build/Sake.mcpb
+        cp ${{ github.workspace }}/build/Sake.mcpb "${{ github.workspace }}/build/Sake_artefacts/${{ env.build_type }}/Sake.app/Contents/Resources/Sake.mcpb"
+    - name: Sign
+      if: ${{ env.has_apple_certificates == 'true' }}
+      run: |
+        app="${{ github.workspace }}/build/Sake_artefacts/${{ env.build_type }}/Sake.app"
+        codesign --force --options runtime --timestamp --sign "${{ env.apple_application_identity }}" "$app/Contents/Helpers/sake-cli"
+        codesign --force --options runtime --timestamp --sign "${{ env.apple_application_identity }}" "$app"
+        codesign --verify --deep --strict --verbose=2 "$app"
+    - name: Notarize
+      if: ${{ env.has_apple_certificates == 'true' }}
+      run: |
+        app="${{ github.workspace }}/build/Sake_artefacts/${{ env.build_type }}/Sake.app"
+        ditto -c -k --keepParent "$app" "${{ github.workspace }}/build/Sake.zip"
+        sh "${{ github.workspace }}/cmake/packaging/macos-notarize.sh" "${{ github.workspace }}/build/Sake.zip" "$app"
+    - name: Package
+      env:
+        SAKE_INSTALLER_IDENTITY: ${{ env.has_apple_certificates == 'true' && env.apple_installer_identity || '' }}
+      run: |
+        if [ -z "$SAKE_INSTALLER_IDENTITY" ]; then unset SAKE_INSTALLER_IDENTITY; fi
+        cpack --config ${{ github.workspace }}/build/CPackConfig.cmake -C ${{ env.build_type }} -B ${{ github.workspace }}/build/package
+    - name: Notarize Package
+      if: ${{ env.has_apple_certificates == 'true' }}
+      run: sh "${{ github.workspace }}/cmake/packaging/macos-notarize.sh" ${{ github.workspace }}/build/package/Sake-*.pkg
+    - name: Artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: Sake-macOS
+        path: |
+          ${{ github.workspace }}/build/package/Sake-*.pkg
+          ${{ github.workspace }}/build/Sake.mcpb
+  # Builds the Windows Installer package (WiX Toolset), not signed for now (a code signing certificate of Windows is kept
+  # on a hardware token or in a cloud service, which the workflow does not use yet)
+  Windows:
+    runs-on: windows-2022
+    needs: Version
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        submodules: recursive
+    # Ninja needs the environment of MSVC (x64), exported for the next steps (only the variables that change)
+    - name: MSVC
+      shell: pwsh
+      run: |
+        $installation = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+        cmd /c "`"$installation\VC\Auxiliary\Build\vcvars64.bat`" > nul && set" | ForEach-Object {
+          if ($_ -match '^([^=]+)=(.*)$' -and [Environment]::GetEnvironmentVariable($matches[1]) -ne $matches[2]) {
+            "$($matches[1])=$($matches[2])" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          }
+        }
+    - name: sccache
+      uses: mozilla-actions/sccache-action@v0.0.11
+    - name: Configure
+      run: cmake -B ${{ github.workspace }}/build -G Ninja -DCMAKE_BUILD_TYPE=${{ env.build_type }} -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DSAKE_BUILD_TESTS=OFF ${{ env.compiler_launchers }}
+    - name: Build
+      run: cmake --build ${{ github.workspace }}/build
+    - name: Validate Extension
+      shell: bash
+      run: npx -y @anthropic-ai/mcpb@2.1.2 validate ${{ github.workspace }}/build/mcpb/manifest.json
+    - name: Package
+      run: cpack --config ${{ github.workspace }}/build/CPackConfig.cmake -C ${{ env.build_type }} -B ${{ github.workspace }}/build/package
+    - name: Artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: Sake-Windows
+        path: ${{ github.workspace }}/build/package/Sake-*.msi
+  # Builds the Debian package and the archive for Linux
+  Ubuntu:
+    runs-on: ubuntu-22.04
+    needs: Version
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        submodules: recursive
+    - name: Dependencies
+      run: sudo apt-get update && sudo apt-get install -y ninja-build libfreetype-dev libfontconfig1-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev libxi-dev
+    - name: sccache
+      uses: mozilla-actions/sccache-action@v0.0.11
+    - name: Configure
+      run: cmake -B ${{ github.workspace }}/build -G Ninja -DCMAKE_BUILD_TYPE=${{ env.build_type }} -DCMAKE_C_COMPILER="/usr/bin/clang" -DCMAKE_CXX_COMPILER="/usr/bin/clang++" -DSAKE_BUILD_TESTS=OFF ${{ env.compiler_launchers }}
+    - name: Build
+      run: cmake --build ${{ github.workspace }}/build
+    - name: Validate Extension
+      run: npx -y @anthropic-ai/mcpb@2.1.2 validate ${{ github.workspace }}/build/mcpb/manifest.json
+    - name: Package
+      run: cpack --config ${{ github.workspace }}/build/CPackConfig.cmake -B ${{ github.workspace }}/build/package
+    - name: Artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: Sake-Linux
+        path: |
+          ${{ github.workspace }}/build/package/*.deb
+          ${{ github.workspace }}/build/package/Sake-*.tar.gz
+  # Creates a draft release with the installers and the extension (for a tag)
+  Release:
+    runs-on: ubuntu-latest
+    needs: [Version, MacOS, Windows, Ubuntu]
+    if: ${{ startsWith(github.ref, 'refs/tags/') }}
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/download-artifact@v8
+      with:
+        path: artifacts
+        merge-multiple: true
+    - name: Release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: gh release create "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --draft --title "Sake ${{ needs.Version.outputs.version }}" --generate-notes artifacts/*
