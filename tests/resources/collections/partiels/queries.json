@@ -1,0 +1,33 @@
+{
+  "queries": [
+    {
+      "query": "How do I separate two close partials in the spectrogram?",
+      "relevant": [{"document": "How to display and configure a Fourier transform spectrogram", "section": "Window Size"}],
+      "maxRank": 1
+    },
+    {
+      "query": "How do I create a spectrogram track in Partiels?",
+      "relevant": [{"document": "How to display and configure a Fourier transform spectrogram", "section": "Track Creation"}],
+      "maxRank": 3
+    },
+    {
+      "query": "Which color map should I use for people with color vision deficiencies?",
+      "relevant": [{"document": "How to display and configure a Fourier transform spectrogram", "section": "Color Map"}],
+      "maxRank": 1
+    },
+    {
+      "query": "How can I hide the low energy noise in the spectrogram?",
+      "relevant": [{"document": "How to display and configure a Fourier transform spectrogram", "section": "Value Range"}],
+      "maxRank": 3
+    },
+    {
+      "query": "Does FFT oversampling improve the frequency precision?",
+      "relevant": [{"document": "How to display and configure a Fourier transform spectrogram", "section": "FFT Oversampling"}],
+      "maxRank": 1
+    },
+    {
+      "query": "How do I bake bread?",
+      "relevant": []
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "queries": [
+    {
+      "query": "What is the trade-off between the time resolution and the frequency resolution?",
+      "relevant": [{"document": "Fourier Transform", "section": "Time-frequency trade-off"}]
+    },
+    {
+      "query": "Which window size should I use in Partiels to analyze low frequencies precisely?",
+      "relevant": [
+        {"collection": "partiels", "document": "Spectrogram", "section": "Window Size"},
+        {"document": "Fourier Transform", "section": "Time-frequency trade-off"}
+      ]
+    }
+  ]
+}
