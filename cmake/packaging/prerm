@@ -1,0 +1,4 @@
+#!/bin/sh
+# Removes the links added by postinst
+rm -f /usr/share/applications/sake.desktop /usr/local/bin/sake-cli
+exit 0

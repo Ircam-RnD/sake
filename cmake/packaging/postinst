@@ -1,0 +1,7 @@
+#!/bin/sh
+# Adds the application to the menus and the command line to the PATH
+set -e
+mkdir -p /usr/share/applications /usr/local/bin
+ln -sf /opt/Sake/sake.desktop /usr/share/applications/sake.desktop
+ln -sf /opt/Sake/sake-cli /usr/local/bin/sake-cli
+exit 0

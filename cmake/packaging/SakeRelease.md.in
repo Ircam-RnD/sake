@@ -1,0 +1,9 @@
+## Downloads
+
+- macOS 14 or later (Apple Silicon): [Sake-macOS.pkg](https://github.com/Ircam-RnD/sake/releases/download/@SAKE_RELEASE_TAG@/Sake-macOS.pkg)
+- Windows 10 and 11 (64-bit): [Sake-Windows.msi](https://github.com/Ircam-RnD/sake/releases/download/@SAKE_RELEASE_TAG@/Sake-Windows.msi)
+- Linux (x86-64): [Sake-Linux.deb](https://github.com/Ircam-RnD/sake/releases/download/@SAKE_RELEASE_TAG@/Sake-Linux.deb) (Debian 12, Ubuntu 22.04 or later), [Sake-Linux.tar.gz](https://github.com/Ircam-RnD/sake/releases/download/@SAKE_RELEASE_TAG@/Sake-Linux.tar.gz)
+- Claude Desktop extension: [Sake.mcpb](https://github.com/Ircam-RnD/sake/releases/download/@SAKE_RELEASE_TAG@/Sake.mcpb) (also installed with Sake: link icon of the panel › Claude Desktop)
+- Manual: [Sake-Manual.md](https://github.com/Ircam-RnD/sake/blob/@SAKE_RELEASE_TAG@/docs/Sake-Manual.md), also on the [website](https://ircam-rnd.github.io/sake/manual/)
+
+After the installation, click the icon of Sake in the menu bar (or the notification area), then *Download the RAG models (900 MB)…*: Sake needs them to search the documentation. It installs the online collections from the releases of [agentic-composition-rag-resources](https://github.com/Ircam-RnD/agentic-composition-rag-resources). The Windows installer is not signed yet: Windows SmartScreen may ask for a confirmation (*More info* › *Run anyway*).
