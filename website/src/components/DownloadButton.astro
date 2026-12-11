@@ -1,0 +1,16 @@
+---
+// A download button of a file of the release to download (the latest release, or the latest pre-release while no
+// release is published)
+import { LinkButton } from '@astrojs/starlight/components';
+import { getDownloadUrl, type FileId } from '../lib/github';
+
+interface Props {
+	file: FileId;
+	variant?: 'primary' | 'secondary' | 'minimal';
+}
+
+const { file, variant = 'primary' } = Astro.props;
+const href = await getDownloadUrl(file);
+---
+
+<LinkButton href={href} icon="download" variant={variant}><slot /></LinkButton>

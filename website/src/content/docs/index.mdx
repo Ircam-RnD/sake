@@ -1,0 +1,65 @@
+---
+title: Sake
+description: Sake gives AI assistants access to the documentation of music software and musical practices, on your computer. Free and open source, developed at IRCAM.
+tableOfContents: false
+hero:
+  tagline: Sake gives AI assistants access to the documentation of music software and musical practices. It finds the passages that answer their questions on your computer, so that it works offline with local models as well as with online services.
+  image:
+    file: ../../assets/generated/icon.png
+    alt: The icon of Sake
+  actions:
+    - text: Download
+      link: download/
+      icon: download
+    - text: Read the manual
+      link: manual/
+      icon: open-book
+      variant: secondary
+    - text: Source code
+      link: https://github.com/Ircam-RnD/sake
+      icon: github
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import IrcamLogo from '../../components/IrcamLogo.astro';
+import { withBase } from '../../lib/paths';
+
+## Documentation for your assistant
+
+Ask your assistant *"How do I display a spectrogram in Partiels?"* or *"How do I turn the partials of a sound into a chord for OpenMusic?"*: with Sake, it searches the documentation that you have enabled and answers from the passages that it finds, instead of guessing.
+
+<CardGrid>
+	<Card title="Local" icon="laptop">
+		The search runs on your computer, with its own embedding and reranker models: your questions stay on your
+		computer, and the documentation is available offline.
+	</Card>
+	<Card title="Any assistant" icon="puzzle">
+		Sake is an MCP server, available to Claude Desktop, Claude Code, VS Code (GitHub Copilot), llama.cpp, and the
+		clients of Ollama, at the same time.
+	</Card>
+	<Card title="Collections" icon="open-book">
+		The documentation is organized in collections, one per software or practice: enable the ones you use, from
+		the menu bar or the notification area.
+	</Card>
+	<Card title="Always up to date" icon="rocket">
+		The online collections are installed and updated like software, and Sake reads the documentation that
+		applications such as Partiels expose, and your own local collections.
+	</Card>
+</CardGrid>
+
+## Your own documentation
+
+Turn your notes, your manuals, or your workflows into a collection: a directory of Markdown documents. Sake indexes it again each time you save a file, and its tools show how well the questions of the users find your documents. Sake even explains to your assistant how to create, test, and publish a collection for you.
+
+<LinkCard title="Collections" description="Use the shared collections, and create your own." href={withBase('collections/')} />
+
+## Free and open source
+
+Sake is **free**: you can download it and use it at no cost. It is also **open source**: its source code is distributed under the [AGPL-3 license](https://github.com/Ircam-RnD/sake/blob/main/LICENSE) on [GitHub](https://github.com/Ircam-RnD/sake), where you can follow its development and [report bugs and suggest features](support/).
+
+Sake is developed at [IRCAM](https://www.ircam.fr) as part of the Agentic AI for Composition project.
+
+<div class="not-content centered ircam-footer">
+	<IrcamLogo width="28rem" />
+</div>

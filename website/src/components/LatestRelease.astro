@@ -1,0 +1,25 @@
+---
+import { getRelease, repositoryUrl } from '../lib/github';
+
+interface Props {
+	class?: string;
+}
+
+const release = await getRelease();
+const date = release
+	? new Date(release.published_at).toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' })
+	: null;
+---
+
+<p class:list={['latest-release', Astro.props.class]}>
+	{
+		release ? (
+			<>
+				{release.prerelease ? 'Latest pre-release' : 'Latest version'}: <strong>{release.tag_name}</strong>, released
+				on {date} (<a href={release.html_url}>release notes</a>)
+			</>
+		) : (
+			<a href={`${repositoryUrl}/releases`}>See the releases and their notes</a>
+		)
+	}
+</p>

@@ -1,0 +1,37 @@
+---
+title: About
+description: Credits, license and dependencies of Sake, developed at IRCAM.
+---
+
+import IrcamLogo from '../../components/IrcamLogo.astro';
+
+**Sake** (*Server for Artistic Knowledge and Experimentation*) gives AI assistants access to the documentation of music software and musical practices. It is the documentation server of the Agentic AI for Composition project: the first versions focus on the documentation, and the next versions will also give the assistants the tools of the applications (Partiels, bach...).
+
+## Credits
+
+Design, architecture and development by Pierre Guillot at the IMR department of [IRCAM](https://www.ircam.fr).
+
+Copyright 2026 IRCAM.
+
+<div class="not-content credits-logo">
+	<IrcamLogo width="16rem" />
+</div>
+
+## License
+
+Sake is free software distributed under the [GNU Affero General Public License v3](https://github.com/Ircam-RnD/sake/blob/main/LICENSE). The source code is available on [GitHub](https://github.com/Ircam-RnD/sake).
+
+## Dependencies
+
+- **[JUCE](https://juce.com/)** by Raw Material Software Limited, including zlib, HarfBuzz, SheenBidi, LunaSVG, PlutoVG, libpng, libjpeg and libwebp.
+- **[llama.cpp](https://github.com/ggml-org/llama.cpp)** by ggml-org organization, including cpp-httplib by Yuji Hirose, JSON for Modern C++ by Niels Lohmann, and subprocess.h by Neil Henning.
+- **[md4c](https://github.com/mity/md4c)** by Martin Mitáš.
+- **[hnswlib](https://github.com/nmslib/hnswlib)** by Apoorv Sharma, Abhishek Tayal and Yury Malkov.
+
+The license terms of the dependencies are distributed with Sake (*About Sake › Third-Party Licenses*).
+
+### Models
+
+The models of the search are not distributed with Sake: they are downloaded on demand from [Hugging Face](https://huggingface.co/).
+
+- **[BGE-M3](https://huggingface.co/BAAI/bge-m3)** under the MIT license and **[BGE Reranker v2 M3](https://huggingface.co/BAAI/bge-reranker-v2-m3)** under the Apache 2.0 license by BAAI, with the GGUF versions by [GPUStack](https://huggingface.co/gpustack).

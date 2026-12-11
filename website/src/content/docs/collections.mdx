@@ -1,0 +1,29 @@
+---
+title: Collections
+description: The documentation of Sake is organized in collections. Use the shared collections, and create your own.
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { withBase } from '../../lib/paths';
+
+A collection is a set of documents about one subject: a software, a musical practice, or a workflow. You enable the collections that you use in the panel of Sake, and only these collections are searched.
+
+## Where the collections come from
+
+- **Online collections**: the collections of the shared repository [agentic-composition-rag-resources](https://github.com/Ircam-RnD/agentic-composition-rag-resources). Sake installs its releases and updates them like software.
+- **Applications**: the documentation that applications expose through their MCP server, starting with [Partiels](https://ircam-partiels.github.io/Partiels/). Sake reads it without copying it, and keeps it searchable when the application is closed.
+- **Local collections**: your own directories, added with the **+** icon of the panel, and indexed again each time you save a file.
+- **Creating Sake Collections**: shipped with Sake, it explains to your assistant how to create, test, and publish a collection.
+
+<LinkCard title="The shared collections" description="Browse the collections of the shared repository and their documents." href="https://github.com/Ircam-RnD/agentic-composition-rag-resources#collections" />
+
+## Create a collection
+
+A collection is a directory with a `collection.json` file and a `documents` directory of Markdown files, with their images and scripts: the manual explains its format and how to write the documents so that the assistants find them. Add it to Sake as a local collection, then test it: *Test Queries...* shows what the assistants receive for a question, and *Evaluate Collections...* checks that the judged questions of the collection find the expected sections.
+
+Or ask your assistant: with the collection *Creating Sake Collections* enabled, an assistant that can write files and run commands (for instance Claude Code) creates and tests a collection from your notes, for instance *"Create a Sake collection from these notes and test it"*.
+
+<CardGrid>
+	<LinkCard title="Create a collection" description="The format, the writing of the documents, the images, the links, the scripts, and the judged queries." href={withBase('manual/#6-creating-a-collection')} />
+	<LinkCard title="Contribute to the shared repository" description="Publish a collection for all the users of Sake, with a pull request or a shared folder." href="https://github.com/Ircam-RnD/agentic-composition-rag-resources#contributing-resources" />
+</CardGrid>

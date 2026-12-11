@@ -1,0 +1,50 @@
+/* Accent colors derived from the blue of the Sake icon */
+:root {
+	--sl-color-accent-low: #161a45;
+	--sl-color-accent: #5b7fd6;
+	--sl-color-accent-high: #c9d4f2;
+}
+
+:root[data-theme='light'] {
+	--sl-color-accent-low: #d4ddf4;
+	--sl-color-accent: #2c5db8;
+	--sl-color-accent-high: #191c45;
+}
+
+/* A narrower sidebar leaves more space for the content */
+:root {
+	--sl-sidebar-width: 13.5rem;
+}
+
+/* The home page (the only one with a hero) uses a wider content column next to the sidebar */
+:root[data-has-hero] {
+	--sl-content-width: 72rem;
+}
+
+/* The spacing of the buttons is defined by the group instead of the margins of the Markdown content */
+.download-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin-block: 1rem;
+}
+
+.download-buttons .sl-link-button {
+	margin: 0;
+}
+
+.credits-logo {
+	margin-block: 1.5rem;
+}
+
+.ircam-footer {
+	margin-block: 4rem 1rem;
+}
+
+.centered {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 1rem;
+}

@@ -1,0 +1,64 @@
+---
+title: Download
+description: Download Sake for macOS, Windows and Linux, and the extension for Claude Desktop.
+---
+
+import { Tabs, TabItem, LinkCard } from '@astrojs/starlight/components';
+import LatestRelease from '../../components/LatestRelease.astro';
+import DownloadButton from '../../components/DownloadButton.astro';
+import { withBase } from '../../lib/paths';
+
+Sake is free software, available for macOS, Windows and Linux.
+
+<LatestRelease />
+
+## Sake
+
+<Tabs syncKey="os">
+	<TabItem label="macOS" icon="apple">
+		Sake requires macOS 14 or later on a Mac with Apple Silicon.
+
+		<div class="download-buttons">
+			<DownloadButton file="macos">macOS installer (.pkg)</DownloadButton>
+		</div>
+
+		Open the package and follow the instructions: Sake is installed in the Applications folder.
+	</TabItem>
+	<TabItem label="Windows" icon="seti:windows">
+		Sake requires Windows 10 or 11 (64-bit).
+
+		<div class="download-buttons">
+			<DownloadButton file="windows">Windows installer (.msi)</DownloadButton>
+		</div>
+
+		Open the installer and follow the instructions. The installer is not signed yet: if Windows SmartScreen shows a warning, click *More info*, then *Run anyway*.
+	</TabItem>
+	<TabItem label="Linux" icon="linux">
+		Sake requires a 64-bit x86 system (Debian 12, Ubuntu 22.04 or later).
+
+		<div class="download-buttons">
+			<DownloadButton file="deb">Debian package (.deb)</DownloadButton>
+			<DownloadButton file="archive" variant="secondary">Archive (.tar.gz)</DownloadButton>
+		</div>
+
+		Install the Debian package with `sudo apt install ./Sake-Linux.deb`: Sake is installed in `/opt/Sake`, with an entry in the menus and the `sake-cli` command. The archive contains the same files for the other distributions: `sudo tar -xzf Sake-Linux.tar.gz -C /` installs them in `/opt/Sake`.
+	</TabItem>
+</Tabs>
+
+After the installation, click the icon of Sake in the menu bar (or the notification area), then *Download the RAG models (900 MB)...*: Sake needs them to search the documentation. Then connect your assistant: the link icon of the panel configures Claude Desktop, Claude Code, VS Code, and llama-server.
+
+<LinkCard title="Manual" description="Install Sake, connect your assistant, and manage the documentation." href={withBase('manual/')} />
+
+## Claude Desktop extension
+
+The extension gives the [Claude desktop application](https://claude.ai/download) access to Sake. It is installed with Sake: in the panel of Sake, click the link icon, then *Claude Desktop*. You can also download it and open it with Claude Desktop, which shows a window to install it. Claude Desktop launches Sake when it uses its tools.
+
+<div class="download-buttons">
+	<DownloadButton file="extension" variant="secondary">Claude extension (.mcpb)</DownloadButton>
+</div>
+
+## Previous and development versions
+
+<LinkCard title="All releases" description="Previous versions of Sake with their release notes." href="https://github.com/Ircam-RnD/sake/releases" />
+
+To build Sake from the source code, please refer to the [repository](https://github.com/Ircam-RnD/sake).
